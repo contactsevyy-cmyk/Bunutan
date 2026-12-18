@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14532D">
+  <title>Organizer - Bunutan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="snow" class="snow" aria-hidden="true"></div>
+  <header class="site-header">
+    <h1>🎄 Bunutan Organizer 🎅</h1>
+    <p class="tagline"><a href="index.html">← Back to the party page</a></p>
+  </header>
+  <main class="page-main admin-main">
+    <section id="login-card" class="card main-card">
+      <h2>Organizer sign in</h2>
+      <p>Use your organizer email and password.</p>
+      <form id="login-form" class="form-stack">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button" type="submit">Sign in</button>
+      </form>
+      <p id="login-message" class="feedback" aria-live="polite"></p>
+    </section>
+    <section id="dashboard" class="hidden">
+      <div class="stats-grid">
+        <article class="card stat-card"><span>Participants</span><strong id="stat-count">0</strong></article>
+        <article class="card stat-card"><span>Time left</span><strong id="stat-time">—</strong></article>
+        <article class="card stat-card"><span>Draw status</span><strong id="stat-draw">Not started</strong></article>
+      </div>
+      <div class="card admin-card">
+        <div class="admin-heading"><h2>Party dashboard</h2><button id="logout-button" class="button button-small button-green" type="button">Sign out</button></div>
+        <div class="tab-row" role="tablist" aria-label="Organizer sections">
+          <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="people">People</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="history">Full history</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="setup">Registration</button>
+        </div>
+        <div id="admin-message" class="feedback" aria-live="polite"></div>
+        <section id="tab-people" class="tab-panel">
+          <h3>Participants</h3>
+          <form id="add-form" class="inline-form">
+            <label>Name<input name="name" maxlength="80" required placeholder="Participant name"></label>
+            <label>Wish list <span class="hint">(optional)</span><textarea name="wish" maxlength="1000" rows="2" placeholder="Gift ideas"></textarea></label>
+            <button class="button" type="submit">Add person</button>
+          </form>
+          <div id="participant-list" class="stacked-list"></div>
+        </section>
+        <section id="tab-history" class="tab-panel hidden">
+          <div class="section-heading"><h3>Complete party history</h3><button id="csv-button" class="button button-small button-green" type="button">Download CSV</button></div>
+          <p class="hint">Only organizers can see everyone’s wish lists and assignments.</p>
+          <div id="history-list" class="stacked-list"></div>
+        </section>
+        <section id="tab-setup" class="tab-panel hidden">
+          <h3>Registration</h3>
+          <div class="invite-setup">
+            <h3>Group invite code</h3>
+            <p class="hint">Only people who know this code can join, edit, or see a result. Choose a long code and share it privately with your friends.</p>
+            <form id="invite-form" class="form-stack">
+              <label>Set or change invite code
+                <input name="invite_code" type="password" minlength="12" maxlength="72" autocomplete="off" required placeholder="At least 12 characters">
+                <span class="hint">Use at least 16 characters. Save a copy before submitting; the code cannot be shown again. Changing it invalidates the old one.</span>
+              </label>
+              <div class="person-actions">
+                <button id="toggle-invite-code" class="button button-small button-green" type="button">Show invite code</button>
+                <button id="copy-invite-code" class="button button-small button-green" type="button">Copy invite code</button>
+              </div>
+              <button class="button button-green" type="submit">Save invite code</button>
+            </form>
+          </div>
+          <p id="registration-summary"></p>
+          <form id="open-form" class="form-stack">
+            <label>Registration length in hours
+              <input name="hours" type="number" min="0.03" max="720" step="0.01" value="48" required>
+              <span class="hint">48 hours is two days. You can extend it later.</span>
+            </label>
+            <button class="button" type="submit">Open / extend registration</button>
+          </form>
+          <p class="hint">The draw starts automatically when the deadline passes. At least 3 people must have joined.</p>
+          <div class="danger-zone">
+            <h3>Start over</h3>
+            <p>This permanently removes all participants and assignments.</p>
+            <button id="reset-button" class="button button-danger" type="button">Reset everything…</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><p>Made with ❤️ for our Christmas party. Merry Christmas! 🎄</p></footer>
+</body>
+</html>
