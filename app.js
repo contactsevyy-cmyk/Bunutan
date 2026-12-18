@@ -123,12 +123,6 @@
     if (options && options.multiline) {
       input.maxLength = 1000;
       input.rows = 4;
-    } else if (name === "invite_code") {
-      input.type = "password";
-      input.maxLength = 72;
-      input.autocomplete = "off";
-      input.required = true;
-      input.placeholder = "Ask the organizer";
     } else if (name === "pin") {
       input.type = "password";
       input.inputMode = "numeric";
@@ -171,24 +165,10 @@
     els.form.appendChild(heading);
     var form = document.createElement("form");
     form.className = "form-stack";
-    var invite = makeInput("Group invite code", "invite_code", {
-      hint: "Ask the organizer for the code. Keep it private."
-    });
     var name = makeInput("Your name", "name");
     var pin = makeInput("Your 4-digit PIN", "pin", { hint: "Make a 4-digit PIN (you’ll need it later)." });
-    form.appendChild(invite.wrapper);
     form.appendChild(name.wrapper);
     form.appendChild(pin.wrapper);
-    var inviteEye = document.createElement("button");
-    inviteEye.className = "button button-green button-small";
-    inviteEye.type = "button";
-    inviteEye.textContent = "Show invite code";
-    inviteEye.setAttribute("aria-label", "Show invite code");
-    inviteEye.addEventListener("click", function () {
-      invite.input.type = invite.input.type === "password" ? "text" : "password";
-      inviteEye.textContent = invite.input.type === "password" ? "Show invite code" : "Hide invite code";
-    });
-    form.appendChild(inviteEye);
     var eye = document.createElement("button");
     eye.className = "button button-green button-small";
     eye.type = "button";
@@ -224,16 +204,10 @@
         pin.input.focus();
         return;
       }
-      var payload = { p_name: name.input.value.trim(), p_pin: pin.input.value };
-      payload.p_invite_code = invite.input.value.trim();
+      var payload = { p_name: name.input.value.trim(), p_pin: pin.input.value, p_invite_code: "" };
       if (!payload.p_name) {
         showMessage(feedback, "Please enter your name.");
-        invite.input.focus();
-        return;
-      }
-      if (payload.p_invite_code.length < 12) {
-        showMessage(feedback, "Please enter the invite code from the organizer.");
-        invite.input.focus();
+        name.input.focus();
         return;
       }
       submit.disabled = true;

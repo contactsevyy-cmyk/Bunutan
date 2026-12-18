@@ -249,54 +249,6 @@
   document.getElementById("logout-button").addEventListener("click", function () {
     client.auth.signOut().then(function () { checkSession(); }).catch(function () { showMessage(friendlyError()); });
   });
-  document.getElementById("toggle-invite-code").addEventListener("click", function (event) {
-    var input = document.querySelector("#invite-form input[name=invite_code]");
-    input.type = input.type === "password" ? "text" : "password";
-    event.currentTarget.textContent = input.type === "password" ? "Show invite code" : "Hide invite code";
-  });
-  document.getElementById("copy-invite-code").addEventListener("click", function (event) {
-    var button = event.currentTarget;
-    var input = document.querySelector("#invite-form input[name=invite_code]");
-    if (!input.value) {
-      showMessage("Type an invite code first.");
-      input.focus();
-      return;
-    }
-    if (!navigator.clipboard || !navigator.clipboard.writeText) {
-      showMessage("Copy isn’t available here. Show the code and write it down before saving.");
-      return;
-    }
-    navigator.clipboard.writeText(input.value).then(function () {
-      button.textContent = "Copied!";
-    }).catch(function () {
-      showMessage("Copy didn’t work. Show the code and write it down before saving.");
-    });
-  });
-  document.querySelector("#invite-form input[name=invite_code]").addEventListener("input", function () {
-    document.getElementById("copy-invite-code").textContent = "Copy invite code";
-  });
-  document.getElementById("invite-form").addEventListener("submit", function (event) {
-    event.preventDefault();
-    var form = event.currentTarget;
-    var button = form.querySelector("button[type=submit]");
-    var inviteCode = form.elements.invite_code.value.trim();
-    if (inviteCode.length < 12) {
-      showMessage("Use an invite code between 12 and 72 characters.");
-      return;
-    }
-    if (!window.confirm("Save this invite code? Anyone using the old code will need the new one.")) return;
-    setBusy(button, true, "Save invite code");
-    rpc("admin_set_invite_code", { p_invite_code: inviteCode }).then(function (result) {
-      if (!result || !result.ok) throw new Error(result && result.error ? result.error : "failed");
-      form.reset();
-      form.elements.invite_code.type = "password";
-      document.getElementById("toggle-invite-code").textContent = "Show invite code";
-      document.getElementById("copy-invite-code").textContent = "Copy invite code";
-      showMessage("Invite code saved. Share it privately with your friends.", true);
-    }).catch(function (error) {
-      showMessage(error.message && !["failed", "config"].includes(error.message) ? error.message : friendlyError());
-    }).finally(function () { setBusy(button, false, "Save invite code"); });
-  });
   document.getElementById("add-form").addEventListener("submit", function (event) {
     event.preventDefault();
     var form = event.currentTarget;

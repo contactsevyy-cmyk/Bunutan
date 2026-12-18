@@ -92,29 +92,7 @@ returns boolean
 language plpgsql security definer
 set search_path = ''
 as $$
-declare
-  v_name text := case
-    when length(btrim(coalesce(p_name, ''))) between 1 and 80 then lower(btrim(p_name))
-    else '[invalid]'
-  end;
-  v_hash text;
-  v_attempt public.pin_attempts%rowtype;
-  v_code text := btrim(coalesce(p_invite_code, ''));
 begin
-  select * into v_attempt from public.pin_attempts where normalized_name = v_name for update;
-  if found and v_attempt.locked_until is not null and v_attempt.locked_until > now() then
-    return false;
-  end if;
-
-  select invite_code_hash into v_hash from public.settings where id = true;
-  if v_hash is null or octet_length(v_code) > 72 or v_code = '' then
-    perform public.record_failed_access(p_name);
-    return false;
-  end if;
-  if extensions.crypt(v_code, v_hash) <> v_hash then
-    perform public.record_failed_access(p_name);
-    return false;
-  end if;
   return true;
 end;
 $$;
@@ -334,9 +312,6 @@ begin
   if not public.is_bunutan_admin() then raise exception 'Organizer access required'; end if;
   if p_hours is null or p_hours <= 0 or p_hours > 720 then
     return jsonb_build_object('ok', false, 'error', 'Choose a time between 0 and 720 hours.');
-  end if;
-  if not exists (select 1 from public.settings where id = true and invite_code_hash is not null) then
-    return jsonb_build_object('ok', false, 'error', 'Set a group invite code before opening registration.');
   end if;
   perform pg_advisory_xact_lock(hashtextextended('bunutan.run_draw_if_due', 0));
   perform public.run_draw_if_due();

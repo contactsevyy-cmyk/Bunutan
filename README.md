@@ -5,7 +5,7 @@ A tiny, mobile-friendly Secret Santa app built with plain HTML, CSS, and JavaScr
 ## 1. Set up Supabase
 
 1. Go to [supabase.com](https://supabase.com), create a free account, then click **New project**. Pick a project name, create a strong database password, and choose a nearby region. Wait until the project says it is ready.
-2. In your project, open **SQL Editor** in the left menu, choose **New query**, open `supabase/schema.sql` from this folder, and copy/paste the whole file into the query. Replace the one `ADMIN_EMAIL_HERE` value in the SQL with the exact email you will use as organizer. Click **Run**. If you already ran an earlier version of this schema, run this updated file again to add the invite-code support and replace the old participant functions.
+2. In your project, open **SQL Editor** in the left menu, choose **New query**, open `supabase/schema.sql` from this folder, and copy/paste the whole file into the query. The schema is configured for organizer email `contact.sevyy@gmail.com`; change that email in the SQL if needed. Click **Run**. If you already ran an earlier version, run this updated file to remove the invite-code requirement from the participant functions.
 3. If the SQL Editor says the `pgcrypto` extension cannot be installed in the `extensions` schema, open **Database > Extensions**, enable **pgcrypto**, then run the SQL again.
 4. For the backup automatic draw, open **Database > Extensions**, search for **pg_cron**, and enable it. Then open **SQL Editor > New query** and run:
 
@@ -20,7 +20,7 @@ A tiny, mobile-friendly Secret Santa app built with plain HTML, CSS, and JavaScr
    The lazy trigger also runs when the app checks status or a participant uses a public action, so the draw does not depend on cron. The cron job is a backup and checks every minute.
 5. Open **Authentication > Users**, click **Add user** (or **Create new user**), and create an account with the same organizer email used in the SQL and a strong password. There is no public admin sign-up page.
 6. To use the organizer dashboard, open `admin.html` at your deployed site and sign in with that email and password.
-7. In **Registration**, set a group invite code before opening registration. Use at least 16 random characters if possible. Copy or write it down before saving; the app stores only a salted hash, so the original code cannot be recovered. Send the code privately to your friends along with the site link. Anyone who wants to join, edit, or see a result must enter the current code. Changing it immediately invalidates the old code.
+7. In **Registration**, set the registration length and open registration. No invite code is required; anyone with the public site link can join, edit a wish list, or check a result using their name and PIN. Share the link only with your group.
 
 ## 2. Add your project keys
 
@@ -54,8 +54,8 @@ The anon key is designed to be public. Row Level Security and the database funct
 
 ## 4. Test with a short deadline
 
-1. Sign in at `/admin.html`, open **Registration**, set an invite code, enter `0.033` hours (about 2 minutes), and click **Open / extend registration**.
-2. In a private/incognito browser window or on a phone, open the public link, enter the invite code, and add four dummy participants with different names and PINs. (Use the organizer's **People** tab to add participants instead if preferred; the app generates a PIN for each admin-added participant.)
+1. Sign in at `/admin.html`, open **Registration**, enter `0.033` hours (about 2 minutes), and click **Open / extend registration**.
+2. In a private/incognito browser window or on a phone, open the public link and add four dummy participants with different names and PINs. (Use the organizer's **People** tab to add participants instead if preferred; the app generates a PIN for each admin-added participant.)
 3. Wait until the deadline passes. The app checks status every 30 seconds; reload the page or wait for the backup cron check to see the draw.
 4. Test each participant's result with their name and PIN. Confirm the recipient is different for each giver, and each participant appears once as a recipient.
 5. Return to the organizer page, choose **Registration > Reset everything…**, confirm twice, then open the real registration period (normally 48 hours).
@@ -65,15 +65,15 @@ The anon key is designed to be public. Row Level Security and the database funct
 Send this message in your group chat:
 
 > 🎄 Christmas Bunutan is open! Join here: **[paste your public link]**  
-> Tap **Join**, enter our invite code: **[paste code privately]**, enter your name, make a 4-digit PIN you can remember, and add a few gift ideas. Keep both the invite code and your PIN safe! You can edit your wish list until registration closes. After the countdown, come back, tap **See my result**, and enter the same invite code, name, and PIN to see who you’re giving a gift to. 🎁
+> Tap **Join**, enter your name, make a 4-digit PIN you can remember, and add a few gift ideas. Keep your PIN safe! You can edit your wish list until registration closes. After the countdown, come back, tap **See my result**, and enter the same name and PIN to see who you’re giving a gift to. 🎁
 
 ## Privacy and safety notes
 
 - Participants use only the public functions. They cannot directly read any table or see anyone else's wish list or assignment.
-- The site link itself is public, but joining, editing, and viewing results require the organizer's current group invite code. The invite code is checked on the server and stored only as a salted hash. Share it privately; anyone who learns the code can use those participant actions.
+- Anyone with the public site link can join, edit a wish list, or check a result. Share the link only with your group. Participant actions are protected by a PIN with rate limiting, not by an invite code.
 - Only the one organizer email configured in `schema.sql` can read the complete history or use organizer actions. Choose a strong Supabase Auth password.
 - PINs are stored as salted `pgcrypto` hashes, not plain text. An organizer-created or reset PIN is returned once so it can be given to the participant.
-- Five incorrect invite-code or PIN attempts for a name lock that name's participant actions for five minutes.
+- Five incorrect PIN attempts for a name lock that name's participant actions for five minutes.
 - Names are trimmed and unique regardless of capitalization. The draw is one randomly shuffled cycle: no one draws themselves, and everyone gives to and receives from exactly one person.
 - If fewer than three participants have joined at the deadline, registration closes without a draw. The organizer dashboard explains this; extend registration to let more people join.
 - The database uses Supabase server time for deadlines. The browser countdown is only a display.
