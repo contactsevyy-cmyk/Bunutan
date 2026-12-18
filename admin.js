@@ -10,8 +10,13 @@
   var serverOffset = 0;
   var loginCard = document.getElementById("login-card");
   var dashboard = document.getElementById("dashboard");
+  var loginForm = document.getElementById("login-form");
+  var recoveryRequestForm = document.getElementById("recovery-request-form");
+  var passwordUpdateForm = document.getElementById("password-update-form");
+  var forgotPasswordButton = document.getElementById("forgot-password-button");
   var message = document.getElementById("admin-message");
   var loginMessage = document.getElementById("login-message");
+  var recoveryPending = window.location.hash.indexOf("type=recovery") !== -1;
   document.getElementById("snow").replaceChildren();
   for (var i = 0; i < 24; i += 1) {
     var flake = document.createElement("span");
@@ -27,6 +32,16 @@
     var target = destination || message;
     target.textContent = text || "";
     target.classList.toggle("success", Boolean(success));
+  }
+  function showAuthForm(form) {
+    loginCard.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    [loginForm, recoveryRequestForm, passwordUpdateForm].forEach(function (item) {
+      item.classList.toggle("hidden", item !== form);
+    });
+    forgotPasswordButton.classList.toggle("hidden", form !== loginForm);
+    loginMessage.textContent = "";
+    loginMessage.classList.remove("success");
   }
   function showPinOnce(name, pin) {
     message.replaceChildren();
@@ -210,13 +225,17 @@
   }
   function checkSession() {
     authSession().then(function (session) {
-      if (session) showDashboard();
+      if (recoveryPending && session) showAuthForm(passwordUpdateForm);
+      else if (session) showDashboard();
       else {
-        loginCard.classList.remove("hidden");
-        dashboard.classList.add("hidden");
+        if (recoveryPending) {
+          recoveryPending = false;
+          showAuthForm(loginForm);
+          showMessage("This recovery link is invalid or expired. Request a new one.", false, loginMessage);
+        } else showAuthForm(loginForm);
       }
     }).catch(function () {
-      loginCard.classList.remove("hidden");
+      showAuthForm(loginForm);
       showMessage(friendlyError(), false, loginMessage);
     });
   }
@@ -228,7 +247,59 @@
       showPinOnce(person.name, result.pin);
     }).catch(function () { showMessage(friendlyError()); }).finally(function () { setBusy(button, false, "Reset PIN"); });
   }
-  document.getElementById("login-form").addEventListener("submit", function (event) {
+  forgotPasswordButton.addEventListener("click", function () {
+    var email = loginForm.elements.email.value.trim();
+    showAuthForm(recoveryRequestForm);
+    recoveryRequestForm.elements.email.value = email;
+    recoveryRequestForm.elements.email.focus();
+  });
+  document.getElementById("back-to-login-button").addEventListener("click", function () {
+    showAuthForm(loginForm);
+  });
+  recoveryRequestForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var button = recoveryRequestForm.querySelector("button[type=submit]");
+    var email = recoveryRequestForm.elements.email.value.trim();
+    setBusy(button, true, "Send reset link");
+    if (!client) {
+      showMessage("The organizer sign-in is not configured. Please contact the site owner.", false, loginMessage);
+      setBusy(button, false, "Send reset link");
+      return;
+    }
+    client.auth.resetPasswordForEmail(email, {
+      redirectTo: new URL(window.location.pathname, window.location.origin).toString()
+    }).then(function (response) {
+      if (response.error) throw response.error;
+      showMessage("If an organizer account exists for that email, a password reset link has been sent.", true, loginMessage);
+    }).catch(function (error) {
+      showMessage(error && error.message ? error.message : friendlyError(), false, loginMessage);
+    }).finally(function () { setBusy(button, false, "Send reset link"); });
+  });
+  passwordUpdateForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var button = passwordUpdateForm.querySelector("button[type=submit]");
+    var password = passwordUpdateForm.elements.password.value;
+    if (password.length < 8) {
+      showMessage("Use a password with at least 8 characters.", false, loginMessage);
+      return;
+    }
+    if (password !== passwordUpdateForm.elements.confirm_password.value) {
+      showMessage("The passwords don’t match.", false, loginMessage);
+      return;
+    }
+    setBusy(button, true, "Update password");
+    client.auth.updateUser({ password: password }).then(function (response) {
+      if (response.error) throw response.error;
+      recoveryPending = false;
+      passwordUpdateForm.reset();
+      window.history.replaceState(null, "", window.location.pathname);
+      showDashboard();
+      showMessage("Password updated. You’re now signed in.", true);
+    }).catch(function (error) {
+      showMessage(error && error.message ? error.message : friendlyError(), false, loginMessage);
+    }).finally(function () { setBusy(button, false, "Update password"); });
+  });
+  loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
     var form = event.currentTarget;
     var button = form.querySelector("button[type=submit]");
@@ -322,15 +393,19 @@
     });
   });
   if (client) {
-    checkSession();
     client.auth.onAuthStateChange(function (_event, session) {
-      if (session) showDashboard();
+      if (_event === "PASSWORD_RECOVERY") {
+        recoveryPending = true;
+        showAuthForm(passwordUpdateForm);
+      } else if (recoveryPending && session) showAuthForm(passwordUpdateForm);
+      else if (session) showDashboard();
       else {
-        loginCard.classList.remove("hidden");
-        dashboard.classList.add("hidden");
+        showAuthForm(loginForm);
       }
     });
+    checkSession();
   } else {
+    forgotPasswordButton.disabled = true;
     showMessage("Add your Supabase URL and anon key to config.js first.", false, loginMessage);
   }
   window.setInterval(function () { if (!dashboard.classList.contains("hidden")) refreshData(); }, 30000);

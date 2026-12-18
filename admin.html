@@ -29,6 +29,19 @@
         <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
         <button class="button" type="submit">Sign in</button>
       </form>
+      <button id="forgot-password-button" class="button button-small button-green" type="button">Forgot password?</button>
+      <form id="recovery-request-form" class="form-stack hidden">
+        <p>Enter your organizer email and we’ll send a password reset link.</p>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <button class="button" type="submit">Send reset link</button>
+        <button id="back-to-login-button" class="button button-small button-green" type="button">Back to sign in</button>
+      </form>
+      <form id="password-update-form" class="form-stack hidden">
+        <p>Choose a new password for the organizer account.</p>
+        <label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="button" type="submit">Update password</button>
+      </form>
       <p id="login-message" class="feedback" aria-live="polite"></p>
     </section>
     <section id="dashboard" class="hidden">

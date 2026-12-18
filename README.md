@@ -19,8 +19,9 @@ A tiny, mobile-friendly Secret Santa app built with plain HTML, CSS, and JavaScr
 
    The lazy trigger also runs when the app checks status or a participant uses a public action, so the draw does not depend on cron. The cron job is a backup and checks every minute.
 5. Open **Authentication > Users**, click **Add user** (or **Create new user**), and create an account with the same organizer email used in the SQL and a strong password. There is no public admin sign-up page.
-6. To use the organizer dashboard, open `admin.html` at your deployed site and sign in with that email and password.
-7. In **Registration**, set the registration length and open registration. No invite code is required; anyone with the public site link can join, edit a wish list, or check a result using their name and PIN. Share the link only with your group.
+6. Under **Authentication > URL Configuration**, set the **Site URL** to your deployed site and add its organizer page URL (ending in `/admin.html`) to **Redirect URLs**. This lets password recovery return to the organizer page instead of a localhost address.
+7. To use the organizer dashboard, open `admin.html` at your deployed site and sign in with that email and password. If you forget the password, click **Forgot password?** and follow the email link to choose a new one.
+8. In **Registration**, set the registration length and open registration. No invite code is required; anyone with the public site link can join, edit a wish list, or check a result using their name and PIN. Share the link only with your group.
 
 ## 2. Add your project keys
 
