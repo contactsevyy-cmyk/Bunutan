@@ -92,7 +92,29 @@ returns boolean
 language plpgsql security definer
 set search_path = ''
 as $$
+declare
+  v_name text := case
+    when length(btrim(coalesce(p_name, ''))) between 1 and 80 then lower(btrim(p_name))
+    else '[invalid]'
+  end;
+  v_hash text;
+  v_attempt public.pin_attempts%rowtype;
+  v_code text := upper(btrim(coalesce(p_invite_code, '')));
 begin
+  select * into v_attempt from public.pin_attempts where normalized_name = v_name for update;
+  if found and v_attempt.locked_until is not null and v_attempt.locked_until > now() then
+    return false;
+  end if;
+
+  select invite_code_hash into v_hash from public.settings where id = true;
+  if v_hash is null or v_code !~ '^[A-Z]{4}$' then
+    perform public.record_failed_access(p_name);
+    return false;
+  end if;
+  if extensions.crypt(v_code, v_hash) <> v_hash then
+    perform public.record_failed_access(p_name);
+    return false;
+  end if;
   return true;
 end;
 $$;
@@ -228,7 +250,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'The invite code is incorrect or temporarily locked. Ask the organizer for the current code.');
   end if;
   if exists (select 1 from public.participants where lower(btrim(name)) = lower(v_name)) then
-    return jsonb_build_object('ok', false, 'error', 'That name is already in the list. Choose Edit my wish list or ask the organizer.');
+    return jsonb_build_object('ok', false, 'error', 'That name is already in the list. Ask the organizer if you need help.');
   end if;
   insert into public.participants (name, pin_hash, wish_list)
     values (v_name, extensions.crypt(p_pin, extensions.gen_salt('bf')), coalesce(p_wish, ''))
@@ -330,12 +352,12 @@ language plpgsql security definer
 set search_path = ''
 as $$
 declare
-  v_code text := btrim(coalesce(p_invite_code, ''));
+  v_code text := upper(btrim(coalesce(p_invite_code, '')));
 begin
   if not public.is_bunutan_admin() then raise exception 'Organizer access required'; end if;
   perform public.run_draw_if_due();
-  if char_length(v_code) < 12 or octet_length(v_code) > 72 then
-    return jsonb_build_object('ok', false, 'error', 'Choose a code of at least 12 characters and no more than 72 bytes.');
+  if v_code !~ '^[A-Z]{4}$' then
+    return jsonb_build_object('ok', false, 'error', 'Choose exactly 4 letters for the group invite code.');
   end if;
   update public.settings
     set invite_code_hash = extensions.crypt(v_code, extensions.gen_salt('bf'))

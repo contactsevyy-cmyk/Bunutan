@@ -30,7 +30,7 @@
   function friendlyError() { return "We couldn’t complete that. Check your connection and try again."; }
   function registrationError(error) {
     var detail = error && error.message ? error.message : "";
-    if (/invite code/i.test(detail)) return "Save a group invite code (at least 12 characters) before opening registration.";
+    if (/invite code/i.test(detail)) return "Save a 4-letter group invite code before opening registration.";
     if (/organizer access required|permission denied/i.test(detail)) return "This account is not authorized. Sign in with the organizer account.";
     if (error && error.code === "PGRST202") return "The party database needs an update. Ask the organizer to apply the latest schema.";
     if (/fetch|network|failed to/i.test(detail)) return "We couldn’t reach the party database. Check your connection and try again.";
@@ -349,8 +349,8 @@
     var form = event.currentTarget;
     var button = form.querySelector("button[type=submit]");
     var code = form.elements.invite_code.value.trim();
-    if (code.length < 12 || code.length > 72) {
-      showMessage("Choose an invite code between 12 and 72 characters.");
+    if (!/^[A-Za-z]{4}$/.test(code)) {
+      showMessage("Choose exactly 4 letters for the group invite code.");
       return;
     }
     setBusy(button, true, "Save group invite code");

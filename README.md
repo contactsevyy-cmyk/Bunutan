@@ -21,7 +21,7 @@ A tiny, mobile-friendly Secret Santa app built with plain HTML, CSS, and JavaScr
 5. Open **Authentication > Users**, click **Add user** (or **Create new user**), and create an account with the same organizer email used in the SQL and a strong password. There is no public admin sign-up page.
 6. Under **Authentication > URL Configuration**, set the **Site URL** to your deployed site and add its organizer page URL (ending in `/admin.html`) to **Redirect URLs**. This lets password recovery return to the organizer page instead of a localhost address.
 7. To use the organizer dashboard, open `admin.html` at your deployed site and sign in with that email and password. If you forget the password, click **Forgot password?** and follow the email link to choose a new one.
-8. In **Registration**, enter and save a group invite code of 12–72 characters, then set the registration length and open registration. Share both the site link and invite code privately with your guests. Participants need the code, their name, and PIN to join, edit, or see their result.
+8. In **Registration**, enter and save a group invite code of exactly four letters, then set the registration length and open registration. Share both the site link and invite code privately with your guests. Participants need the code, their name, and PIN to join or see their result.
 
 ## 2. Add your project keys
 
@@ -67,12 +67,12 @@ Send this message in your group chat:
 
 > 🎄 Christmas Bunutan is open! Join here: **[paste your public link]**  
 > Group invite code: **[paste the code privately]**
-> Tap **Join**, enter your name, make a 4-digit PIN you can remember, add a few gift ideas, and enter the invite code. Keep your PIN safe! You can edit your wish list until registration closes. After the countdown, come back, tap **See my result**, and enter the same name, PIN, and invite code to see who you’re giving a gift to. 🎁
+> Tap **Join + add wish list**, enter your name, make a 4-digit PIN you can remember, add a few gift ideas, and enter the invite code. Keep your PIN safe! After the countdown, come back, tap **See my result**, and enter the same name, PIN, and invite code to see who you’re giving a gift to. 🎁
 
 ## Privacy and safety notes
 
 - Participants use only the public functions. They cannot directly read any table or see anyone else's wish list or assignment.
-- The site link is public, but participant actions also require the private group invite code and the participant's PIN. Share the code only with your group.
+- The site link is public, but participant actions also require the private four-letter group code and the participant's PIN. The short code is a convenience gate, not a strong password; share it only with your group.
 - Only the one organizer email configured in `schema.sql` can read the complete history or use organizer actions. Choose a strong Supabase Auth password.
 - PINs are stored as salted `pgcrypto` hashes, not plain text. An organizer-created or reset PIN is returned once so it can be given to the participant.
 - Five incorrect PIN attempts for a name lock that name's participant actions for five minutes.

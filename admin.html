@@ -74,12 +74,12 @@
         </section>
         <section id="tab-setup" class="tab-panel hidden">
           <h3>Registration</h3>
-          <p class="hint">Set a group invite code and share it only with your guests. It is needed to join, edit a wish list, or see a result.</p>
+          <p class="hint">Set a group invite code and share it only with your guests. It is needed to join or see a result.</p>
           <p id="registration-summary"></p>
           <form id="invite-code-form" class="form-stack">
             <label>Group invite code
-              <input name="invite_code" type="text" minlength="12" maxlength="72" autocomplete="off" required>
-              <span class="hint">Choose 12–72 characters. You can change it later; tell guests the current code.</span>
+              <input name="invite_code" type="text" pattern="[A-Za-z]{4}" minlength="4" maxlength="4" autocomplete="off" required>
+              <span class="hint">Choose exactly 4 letters. Uppercase or lowercase both work. Share the code privately.</span>
             </label>
             <button class="button button-green" type="submit">Save group invite code</button>
           </form>

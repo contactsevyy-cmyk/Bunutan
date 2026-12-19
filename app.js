@@ -125,7 +125,8 @@
       input.rows = 4;
     } else if (name === "invite_code") {
       input.type = "text";
-      input.maxLength = 72;
+      input.maxLength = 4;
+      input.pattern = "[A-Za-z]{4}";
       input.autocomplete = "off";
       input.spellcheck = false;
       input.required = true;
@@ -167,7 +168,7 @@
     back.addEventListener("click", backHome);
     els.form.appendChild(back);
     var heading = document.createElement("h2");
-    heading.textContent = kind === "join" ? "Join the Bunutan" : kind === "edit" ? "Edit my wish list" : "See my result";
+    heading.textContent = kind === "join" ? "Join the Bunutan" : "See my result";
     els.form.appendChild(heading);
     var form = document.createElement("form");
     form.className = "form-stack";
@@ -193,7 +194,7 @@
     if (kind !== "result") {
       wish = makeInput("What would you like to receive?", "wish", {
         multiline: true,
-        required: kind === "join",
+        required: true,
         hint: "Ideas, sizes, favorite colors, snacks, or anything that helps your gift-giver."
       });
       form.appendChild(wish.wrapper);
@@ -205,7 +206,7 @@
     var submit = document.createElement("button");
     submit.className = "button";
     submit.type = "submit";
-    submit.textContent = kind === "join" ? "Join the party" : kind === "edit" ? "Save my wish list" : "Show my result";
+    submit.textContent = kind === "join" ? "Join the party" : "Show my result";
     form.appendChild(submit);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -224,8 +225,8 @@
         name.input.focus();
         return;
       }
-      if (payload.p_invite_code.length < 12) {
-        showMessage(feedback, "Please enter the group invite code from the organizer.");
+      if (!/^[A-Za-z]{4}$/.test(payload.p_invite_code)) {
+        showMessage(feedback, "Please enter the 4-letter group invite code from the organizer.");
         invite.input.focus();
         return;
       }
@@ -244,19 +245,11 @@
           showSuccess(payload.p_name, pin.input.value);
           updateStatus();
         }).catch(function (error) {
-          showMessage(feedback, error.message && !["config", "unknown"].includes(error.message) ? error.message : friendlyError(error));
+          var message = error.message && !["config", "unknown"].includes(error.message) ? error.message : friendlyError(error);
+          if (/Choose Edit my wish list/i.test(message)) message = "You’re already on the list. Ask the organizer if you need help.";
+          showMessage(feedback, message);
           submit.disabled = false;
           submit.textContent = "Join the party";
-        });
-      } else if (kind === "edit") {
-        payload.p_wish = wish.input.value.trim();
-        call("update_wish", payload).then(function (result) {
-          if (!result || !result.ok) throw new Error(result && result.error ? result.error : "unknown");
-          showSuccess(payload.p_name, null, "Your wish list is saved. You can update it again before registration closes.");
-        }).catch(function (error) {
-          showMessage(feedback, error.message && !["config", "unknown"].includes(error.message) ? error.message : friendlyError(error));
-          submit.disabled = false;
-          submit.textContent = "Save my wish list";
         });
       } else {
         call("get_my_result", payload).then(function (result) {
