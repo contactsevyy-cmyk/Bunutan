@@ -23,6 +23,10 @@ A tiny, mobile-friendly Secret Santa app built with plain HTML, CSS, and JavaScr
 7. To use the organizer dashboard, open `admin.html` at your deployed site and sign in with that email and password. If you forget the password, click **Forgot password?** and follow the email link to choose a new one.
 8. In **Registration**, enter and save a group invite code of exactly four letters, then set the registration length and open registration. Share both the site link and invite code privately with your guests. Participants need the code, their name, and PIN to join or see their result.
 
+### Upgrade an existing Supabase project
+
+If you installed an earlier version that required a longer invite code, open **SQL Editor > New query**, run `supabase/migrate_four_letter_invite_code.sql`, and keep the result row private. It updates the invite-code checks and replaces the current code with a randomly generated four-letter code; it does not change the registration deadline. Share the returned `invite_code` privately with guests. If the query returns no row, the draw has already completed and no new code was set.
+
 ## 2. Add your project keys
 
 In Supabase, open **Project Settings > API** (sometimes shown as **Project Settings > Data API**). Copy **Project URL** and the **anon/public** key into `config.js`:

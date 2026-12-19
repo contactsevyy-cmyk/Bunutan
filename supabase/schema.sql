@@ -361,7 +361,10 @@ begin
   end if;
   update public.settings
     set invite_code_hash = extensions.crypt(v_code, extensions.gen_salt('bf'))
-    where id = true;
+    where id = true and draw_done = false;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'The draw is complete. Reset everything before changing the group invite code.');
+  end if;
   return jsonb_build_object('ok', true);
 end;
 $$;
