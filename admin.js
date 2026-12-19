@@ -222,8 +222,9 @@
       renderPeople();
       renderHistory();
       renderStatus();
-    }).catch(function () {
-      showMessage(friendlyError());
+    }).catch(function (error) {
+      console.error("Organizer data failed to load:", error);
+      showMessage("Organizer data could not load. Check that this account is the organizer email configured in Supabase, and that the latest database schema has been applied.");
     });
   }
   function showDashboard() {
