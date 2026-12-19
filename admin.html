@@ -74,8 +74,15 @@
         </section>
         <section id="tab-setup" class="tab-panel hidden">
           <h3>Registration</h3>
-          <p class="hint">No invite code is required. Anyone with the site link can join, so share it only with your group.</p>
+          <p class="hint">Set a group invite code and share it only with your guests. It is needed to join, edit a wish list, or see a result.</p>
           <p id="registration-summary"></p>
+          <form id="invite-code-form" class="form-stack">
+            <label>Group invite code
+              <input name="invite_code" type="text" minlength="12" maxlength="72" autocomplete="off" required>
+              <span class="hint">Choose 12–72 characters. You can change it later; tell guests the current code.</span>
+            </label>
+            <button class="button button-green" type="submit">Save group invite code</button>
+          </form>
           <form id="open-form" class="form-stack">
             <label>Registration length in hours
               <input name="hours" type="number" min="0.03" max="720" step="0.01" value="48" required>

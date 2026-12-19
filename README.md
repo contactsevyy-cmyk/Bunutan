@@ -5,7 +5,7 @@ A tiny, mobile-friendly Secret Santa app built with plain HTML, CSS, and JavaScr
 ## 1. Set up Supabase
 
 1. Go to [supabase.com](https://supabase.com), create a free account, then click **New project**. Pick a project name, create a strong database password, and choose a nearby region. Wait until the project says it is ready.
-2. In your project, open **SQL Editor** in the left menu, choose **New query**, open `supabase/schema.sql` from this folder, and copy/paste the whole file into the query. The schema is configured for organizer email `contact.sevyy@gmail.com`; change that email in the SQL if needed. Click **Run**. If you already ran an earlier version, run this updated file to remove the invite-code requirement from the participant functions.
+2. In your project, open **SQL Editor** in the left menu, choose **New query**, open `supabase/schema.sql` from this folder, and copy/paste the whole file into the query. Replace `ADMIN_EMAIL_HERE` with the organizer's Supabase Auth email before running it. Click **Run**. If you already ran an earlier version, run the updated file so the public functions match the current app.
 3. If the SQL Editor says the `pgcrypto` extension cannot be installed in the `extensions` schema, open **Database > Extensions**, enable **pgcrypto**, then run the SQL again.
 4. For the backup automatic draw, open **Database > Extensions**, search for **pg_cron**, and enable it. Then open **SQL Editor > New query** and run:
 
@@ -21,7 +21,7 @@ A tiny, mobile-friendly Secret Santa app built with plain HTML, CSS, and JavaScr
 5. Open **Authentication > Users**, click **Add user** (or **Create new user**), and create an account with the same organizer email used in the SQL and a strong password. There is no public admin sign-up page.
 6. Under **Authentication > URL Configuration**, set the **Site URL** to your deployed site and add its organizer page URL (ending in `/admin.html`) to **Redirect URLs**. This lets password recovery return to the organizer page instead of a localhost address.
 7. To use the organizer dashboard, open `admin.html` at your deployed site and sign in with that email and password. If you forget the password, click **Forgot password?** and follow the email link to choose a new one.
-8. In **Registration**, set the registration length and open registration. No invite code is required; anyone with the public site link can join, edit a wish list, or check a result using their name and PIN. Share the link only with your group.
+8. In **Registration**, enter and save a group invite code of 12–72 characters, then set the registration length and open registration. Share both the site link and invite code privately with your guests. Participants need the code, their name, and PIN to join, edit, or see their result.
 
 ## 2. Add your project keys
 
@@ -55,8 +55,8 @@ The anon key is designed to be public. Row Level Security and the database funct
 
 ## 4. Test with a short deadline
 
-1. Sign in at `/admin.html`, open **Registration**, enter `0.033` hours (about 2 minutes), and click **Open / extend registration**.
-2. In a private/incognito browser window or on a phone, open the public link and add four dummy participants with different names and PINs. (Use the organizer's **People** tab to add participants instead if preferred; the app generates a PIN for each admin-added participant.)
+1. Sign in at `/admin.html`, open **Registration**, save a group invite code, enter `0.033` hours (about 2 minutes), and click **Open / extend registration**.
+2. In a private/incognito browser window or on a phone, open the public link and add four dummy participants with different names, PINs, and the invite code. (Use the organizer's **People** tab to add participants instead if preferred; the app generates a PIN for each admin-added participant.)
 3. Wait until the deadline passes. The app checks status every 30 seconds; reload the page or wait for the backup cron check to see the draw.
 4. Test each participant's result with their name and PIN. Confirm the recipient is different for each giver, and each participant appears once as a recipient.
 5. Return to the organizer page, choose **Registration > Reset everything…**, confirm twice, then open the real registration period (normally 48 hours).
@@ -66,12 +66,13 @@ The anon key is designed to be public. Row Level Security and the database funct
 Send this message in your group chat:
 
 > 🎄 Christmas Bunutan is open! Join here: **[paste your public link]**  
-> Tap **Join**, enter your name, make a 4-digit PIN you can remember, and add a few gift ideas. Keep your PIN safe! You can edit your wish list until registration closes. After the countdown, come back, tap **See my result**, and enter the same name and PIN to see who you’re giving a gift to. 🎁
+> Group invite code: **[paste the code privately]**
+> Tap **Join**, enter your name, make a 4-digit PIN you can remember, add a few gift ideas, and enter the invite code. Keep your PIN safe! You can edit your wish list until registration closes. After the countdown, come back, tap **See my result**, and enter the same name, PIN, and invite code to see who you’re giving a gift to. 🎁
 
 ## Privacy and safety notes
 
 - Participants use only the public functions. They cannot directly read any table or see anyone else's wish list or assignment.
-- Anyone with the public site link can join, edit a wish list, or check a result. Share the link only with your group. Participant actions are protected by a PIN with rate limiting, not by an invite code.
+- The site link is public, but participant actions also require the private group invite code and the participant's PIN. Share the code only with your group.
 - Only the one organizer email configured in `schema.sql` can read the complete history or use organizer actions. Choose a strong Supabase Auth password.
 - PINs are stored as salted `pgcrypto` hashes, not plain text. An organizer-created or reset PIN is returned once so it can be given to the participant.
 - Five incorrect PIN attempts for a name lock that name's participant actions for five minutes.

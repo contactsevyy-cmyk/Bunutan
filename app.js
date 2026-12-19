@@ -123,6 +123,12 @@
     if (options && options.multiline) {
       input.maxLength = 1000;
       input.rows = 4;
+    } else if (name === "invite_code") {
+      input.type = "text";
+      input.maxLength = 72;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.required = true;
     } else if (name === "pin") {
       input.type = "password";
       input.inputMode = "numeric";
@@ -167,8 +173,12 @@
     form.className = "form-stack";
     var name = makeInput("Your name", "name");
     var pin = makeInput("Your 4-digit PIN", "pin", { hint: "Make a 4-digit PIN (you’ll need it later)." });
+    var invite = makeInput("Group invite code", "invite_code", {
+      hint: "Ask the organizer for the code. You’ll need it to join, edit, or see your result."
+    });
     form.appendChild(name.wrapper);
     form.appendChild(pin.wrapper);
+    form.appendChild(invite.wrapper);
     var eye = document.createElement("button");
     eye.className = "button button-green button-small";
     eye.type = "button";
@@ -204,10 +214,19 @@
         pin.input.focus();
         return;
       }
-      var payload = { p_name: name.input.value.trim(), p_pin: pin.input.value, p_invite_code: "" };
+      var payload = {
+        p_name: name.input.value.trim(),
+        p_pin: pin.input.value,
+        p_invite_code: invite.input.value.trim()
+      };
       if (!payload.p_name) {
         showMessage(feedback, "Please enter your name.");
         name.input.focus();
+        return;
+      }
+      if (payload.p_invite_code.length < 12) {
+        showMessage(feedback, "Please enter the group invite code from the organizer.");
+        invite.input.focus();
         return;
       }
       submit.disabled = true;

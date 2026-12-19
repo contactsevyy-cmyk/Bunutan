@@ -1,5 +1,5 @@
 -- Bunutan (Secret Santa) database
--- Organizer: contact.sevyy@gmail.com
+-- Replace ADMIN_EMAIL_HERE with the organizer's Supabase Auth email.
 create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists public.participants (
@@ -53,7 +53,7 @@ returns boolean
 language sql stable security definer
 set search_path = ''
 as $$
-  select lower(coalesce(auth.jwt() ->> 'email', '')) = lower('contact.sevyy@gmail.com');
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = lower('ADMIN_EMAIL_HERE');
 $$;
 
 drop policy if exists "Admin reads participants" on public.participants;

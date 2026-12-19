@@ -28,6 +28,14 @@
   }
 
   function friendlyError() { return "We couldn’t complete that. Check your connection and try again."; }
+  function registrationError(error) {
+    var detail = error && error.message ? error.message : "";
+    if (/invite code/i.test(detail)) return "Save a group invite code (at least 12 characters) before opening registration.";
+    if (/organizer access required|permission denied/i.test(detail)) return "This account is not authorized. Sign in with the organizer account.";
+    if (error && error.code === "PGRST202") return "The party database needs an update. Ask the organizer to apply the latest schema.";
+    if (/fetch|network|failed to/i.test(detail)) return "We couldn’t reach the party database. Check your connection and try again.";
+    return "We couldn’t open registration. Please try again or ask the organizer for help.";
+  }
   function showMessage(text, success, destination) {
     var target = destination || message;
     target.textContent = text || "";
@@ -336,6 +344,23 @@
       showMessage(error.message && !["failed", "config"].includes(error.message) ? error.message : friendlyError());
     }).finally(function () { setBusy(button, false, "Add person"); });
   });
+  document.getElementById("invite-code-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var form = event.currentTarget;
+    var button = form.querySelector("button[type=submit]");
+    var code = form.elements.invite_code.value.trim();
+    if (code.length < 12 || code.length > 72) {
+      showMessage("Choose an invite code between 12 and 72 characters.");
+      return;
+    }
+    setBusy(button, true, "Save group invite code");
+    rpc("admin_set_invite_code", { p_invite_code: code }).then(function (result) {
+      if (!result || !result.ok) throw new Error(result && result.error ? result.error : "failed");
+      showMessage("Group invite code saved. Share it privately with your guests.", true);
+    }).catch(function (error) {
+      showMessage(registrationError(error));
+    }).finally(function () { setBusy(button, false, "Save group invite code"); });
+  });
   document.getElementById("open-form").addEventListener("submit", function (event) {
     event.preventDefault();
     var form = event.currentTarget;
@@ -348,10 +373,10 @@
     }
     setBusy(button, true, "Open / extend registration");
     rpc("admin_open_registration", { p_hours: hours }).then(function (result) {
-      if (!result || !result.ok) throw new Error("failed");
+      if (!result || !result.ok) throw new Error(result && result.error ? result.error : "failed");
       showMessage("Registration is open until " + niceDate(result.deadline) + ".", true);
       return refreshData();
-    }).catch(function () { showMessage(friendlyError()); }).finally(function () { setBusy(button, false, "Open / extend registration"); });
+    }).catch(function (error) { showMessage(registrationError(error)); }).finally(function () { setBusy(button, false, "Open / extend registration"); });
   });
   document.getElementById("reset-button").addEventListener("click", function () {
     if (!window.confirm("Reset everything? All participants, wish lists, and assignments will be permanently deleted.")) return;
